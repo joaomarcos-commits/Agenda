@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101116">
+  <title>Meu Planner | Estudos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Meu Planner início">
+        <span class="brand-mark">✦</span>
+        <span>meu<span class="brand-light">planner</span><small>ORGANIZAÇÃO DE ESTUDOS</small></span>
+      </a>
+
+      <div class="side-label">MENU</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-view="dashboard"><span>⌂</span> Visão geral</button>
+        <button class="nav-item" data-view="tasks"><span>☷</span> Minhas tarefas</button>
+        <button class="nav-item" data-view="study"><span>▤</span> Plano de estudos</button>
+        <button class="nav-item" data-view="exams"><span>◇</span> Provas</button>
+        <button class="nav-item" data-view="calendar"><span>▦</span> Calendário</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="side-label">SEUS DADOS</div>
+        <button class="utility-button" id="exportBtn">⇩ Exportar backup</button>
+        <label class="utility-button import-label" for="importInput">⇧ Importar backup</label>
+        <input id="importInput" type="file" accept="application/json,.json" hidden>
+        <p class="local-note"><span class="status-dot"></span> Salvamento automático neste aparelho</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Meu espaço <span>/</span> <strong id="pageName">Visão geral</strong></div>
+        <div class="topbar-right"><span class="today-label" id="todayLabel"></span><div class="avatar">M</div></div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="dashboardView">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow" id="fullDate"></p>
+              <h1>Seu foco de hoje<span class="accent">.</span></h1>
+              <p class="muted">Um passo de cada vez. Organize seus estudos e siga no seu ritmo.</p>
+            </div>
+            <button class="primary-button" data-open-task>＋ Nova tarefa</button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Tarefas de hoje</span><span class="stat-icon">☷</span></div><strong id="todayCount">0</strong><small>Planejadas para hoje</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Concluídas</span><span class="stat-icon green">✓</span></div><strong id="doneCount">0</strong><small>Você está avançando</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Próximas provas</span><span class="stat-icon purple">◇</span></div><strong id="examCount">0</strong><small>Provas cadastradas</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Matérias</span><span class="stat-icon blue">▤</span></div><strong id="subjectCount">0</strong><small>No seu plano de estudos</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading"><div><h2>Agenda de hoje</h2><p class="muted">O que você planejou fazer</p></div><button class="text-button" data-go="tasks">Ver tarefas →</button></div>
+              <div id="todayTasks" class="task-list"></div>
+            </section>
+            <section class="panel focus-panel">
+              <div class="panel-heading"><div><h2>Seu progresso</h2><p class="muted">Pequenas metas, grandes resultados</p></div></div>
+              <div class="progress-ring-wrap"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>concluído</span></div></div></div>
+              <p class="progress-caption" id="progressCaption">Comece adicionando uma tarefa para hoje.</p>
+              <div class="mini-divider"></div>
+              <div class="next-exam-title">PRÓXIMA PROVA</div>
+              <div id="nextExam" class="next-exam"><span class="muted">Nenhuma prova cadastrada.</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="tasksView">
+          <div class="page-heading"><div><p class="eyebrow">ORGANIZE SUA ROTINA</p><h1>Minhas tarefas<span class="accent">.</span></h1><p class="muted">Anote o que precisa fazer e marque cada etapa quando terminar.</p></div><button class="primary-button" data-open-task>＋ Nova tarefa</button></div>
+          <div class="toolbar"><div class="filter-pills" id="taskFilters"><button class="filter-pill selected" data-filter="all">Todas</button><button class="filter-pill" data-filter="pending">Pendentes</button><button class="filter-pill" data-filter="done">Concluídas</button></div><input class="search-input" id="taskSearch" type="search" placeholder="⌕  Buscar tarefa..."></div>
+          <div class="panel"><div id="allTasks" class="task-list"></div></div>
+        </section>
+
+        <section class="view" id="studyView">
+          <div class="page-heading"><div><p class="eyebrow">SEU PLANEJAMENTO</p><h1>Plano de estudos<span class="accent">.</span></h1><p class="muted">Cadastre matérias e organize os assuntos que quer estudar.</p></div><button class="primary-button" id="addSubjectBtn">＋ Nova matéria</button></div>
+          <div class="study-intro"><span class="study-symbol">✦</span><div><strong>Consistência vale mais que pressa.</strong><p>Distribua os conteúdos ao longo da semana e deixe espaço para revisar.</p></div></div>
+          <div id="subjectsGrid" class="subjects-grid"></div>
+        </section>
+
+        <section class="view" id="examsView">
+          <div class="page-heading"><div><p class="eyebrow">FIQUE DE OLHO NAS DATAS</p><h1>Minhas provas<span class="accent">.</span></h1><p class="muted">Cadastre avaliações para não ser pego de surpresa.</p></div><button class="primary-button" id="addExamBtn">＋ Nova prova</button></div>
+          <div class="exam-summary" id="examSummary"></div>
+          <div id="examsList" class="exam-list"></div>
+        </section>
+
+        <section class="view" id="calendarView">
+          <div class="page-heading"><div><p class="eyebrow">TUDO NO SEU LUGAR</p><h1>Calendário<span class="accent">.</span></h1><p class="muted">Veja suas tarefas e provas distribuídas pelo mês.</p></div></div>
+          <section class="panel calendar-panel">
+            <div class="calendar-header"><button class="icon-button" id="prevMonth" aria-label="Mês anterior">‹</button><h2 id="calendarMonth"></h2><button class="icon-button" id="nextMonth" aria-label="Próximo mês">›</button></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+          <section class="panel selected-day-panel"><div class="panel-heading"><div><h2 id="selectedDateTitle">Compromissos</h2><p class="muted">Tarefas e provas deste dia</p></div><button class="text-button" id="addOnSelectedDate">＋ Adicionar tarefa</button></div><div id="selectedDateItems" class="task-list"></div></section>
+        </section>
+      </div>
+      <footer>Feito para você estudar com mais tranquilidade. <span>✦</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">NOVO REGISTRO</p><h2 id="modalTitle">Adicionar tarefa</h2></div><button class="icon-button close-modal" aria-label="Fechar">×</button></div>
+      <form id="taskForm">
+        <label>Título da tarefa<input id="taskTitle" maxlength="90" required placeholder="Ex.: Revisar equações"></label>
+        <div class="form-row"><label>Matéria<select id="taskSubject"><option value="">Sem matéria específica</option></select></label><label>Data<input id="taskDate" type="date" required></label></div>
+        <label>Detalhes (opcional)<textarea id="taskDetails" rows="3" maxlength="300" placeholder="Capítulo, páginas, exercícios..."></textarea></label>
+        <div class="modal-actions"><button type="button" class="secondary-button close-modal">Cancelar</button><button type="submit" class="primary-button">Salvar tarefa</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="subjectBackdrop">
+    <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">PLANO DE ESTUDOS</p><h2 id="subjectModalTitle">Nova matéria</h2></div><button class="icon-button close-subject" aria-label="Fechar">×</button></div>
+      <form id="subjectForm"><label>Nome da matéria<input id="subjectName" maxlength="45" required placeholder="Ex.: Matemática"></label><label>Cor<select id="subjectColor"><option value="#9b8cff">Roxo</option><option value="#61b8e8">Azul</option><option value="#57c9a5">Verde</option><option value="#f0ad65">Laranja</option><option value="#ed7f9b">Rosa</option></select></label><div class="modal-actions"><button type="button" class="secondary-button close-subject">Cancelar</button><button type="submit" class="primary-button">Salvar matéria</button></div></form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="examBackdrop">
+    <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="examModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">AVALIAÇÕES</p><h2 id="examModalTitle">Nova prova</h2></div><button class="icon-button close-exam" aria-label="Fechar">×</button></div>
+      <form id="examForm"><label>Nome da prova<input id="examTitle" maxlength="70" required placeholder="Ex.: Avaliação de frações"></label><div class="form-row"><label>Matéria<select id="examSubject"><option value="">Selecione uma matéria</option></select></label><label>Data<input id="examDate" type="date" required></label></div><label>Conteúdos (opcional)<textarea id="examContent" rows="3" maxlength="300" placeholder="Assuntos que vão cair..."></textarea></label><div class="modal-actions"><button type="button" class="secondary-button close-exam">Cancelar</button><button type="submit" class="primary-button">Salvar prova</button></div></form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
